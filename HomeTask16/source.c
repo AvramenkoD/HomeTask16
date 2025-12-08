@@ -4,7 +4,7 @@
 
 
 double* full_elements(double*, int );
-double* mix_elements(double*,double*, double*, int);
+double* mix_elements(double*,double*, double*, int,int,int);
 int put_elements(double*, int);
 
 
@@ -12,30 +12,36 @@ int main()
 {
 	srand(time(NULL));
 
-	int size = rand() % 41 + 10;
-	double* masA = (double*)malloc(size * sizeof(double));
-	double* masB = (double*)malloc(size * sizeof(double));
-	double* masC = (double*)malloc(size * sizeof(double));
+	int sizeA = rand() % 41 + 10;
+	int sizeB = rand() % 41 + 10;
+	int sizeC = rand() % 41 + 10;
+	double* masA = (double*)malloc(sizeA * sizeof(double));
+	double* masB = (double*)malloc(sizeB * sizeof(double));
+	double* masC = (double*)malloc(sizeC * sizeof(double));
 
-	double* masRes;
+	if (masA == NULL || masB == NULL || masC == NULL)
+		return -1;
 
-	full_elements(masA, size);
-	full_elements(masB, size);
-	full_elements(masC, size);
+	full_elements(masA, sizeA);
+	full_elements(masB, sizeB);
+	full_elements(masC, sizeC);
 
-	put_elements(masA, size);
-	put_elements(masB, size);
-	put_elements(masC, size);
+	put_elements(masA, sizeA);
+	put_elements(masB, sizeB);
+	put_elements(masC, sizeC);
 
-	masRes = mix_elements(masA, masB, masC, size);
+	mix_elements(masA, masB, masC, sizeA,sizeB,sizeC);
 
-	put_elements(masRes, size * 3);
+	put_elements(masC, sizeA+sizeB+sizeC);
 
 	free(masA);
 	free(masB);
 	free(masC);
-	free(masRes);
+
+
 	system("pause");
+
+	return 0;
 }
 
 double* full_elements(double* array, int size)
@@ -47,18 +53,49 @@ double* full_elements(double* array, int size)
 	return array;
 }
 
-double* mix_elements(double* arrayA, double* arrayB, double* arrayC, int size)
+double* mix_elements(double* arrayA, double* arrayB, double* arrayC, int sizeA, int sizeB, int sizeC)
 {
-	double cntA = 0;
-	double* arrayRes = (double*)malloc(size * 3 * sizeof(double));
+	int newSize = sizeA + sizeB + sizeC;
+	int a = 0, b = 0, c = 0, cnt = 0;
+	double temp;
 
-	for (int i = 0; i < size; i++) {
-		arrayRes[i * 3] = arrayA[i];    
-		arrayRes[i * 3 + 1] = arrayB[i];   
-		arrayRes[i * 3 + 2] = arrayC[i];  
+
+ 	double* tempPTR = (double*)realloc(arrayC, sizeof(double) * newSize);
+	if (tempPTR == NULL)
+		return NULL;
+
+	arrayC = tempPTR;
+
+	for (int i = newSize-1,j = sizeC-1; j >= 0; i--,j--)
+	{
+		arrayC[i] = arrayC[j];
+	}
+	
+	while(a < sizeA || b < sizeB || c < sizeC)
+	{
+		if (a < sizeA)
+		{
+			arrayC[cnt] = arrayA[a];
+			a++;
+			cnt++;
+		}
+
+		if (b < sizeB)
+		{
+			arrayC[cnt] = arrayB[b];
+			b++;
+			cnt++;
+		}
+
+		if (c < sizeC)
+		{
+			arrayC[cnt] = arrayC[newSize-sizeC+c];
+			c++;
+			cnt++;
+		}
 	}
 
-	return arrayRes;
+	return arrayC;
 }
 
 int put_elements(double* ptr_array, int n)
